@@ -1,31 +1,51 @@
 from fastapi import FastAPI, HTTPException
-from src.models import Note
+from src.models import Task
 
 app = FastAPI()
 
-notes = []
 
-#decorator che definisce un path (endpoint) per http get method, che in questo caso esegue la funzione root quando l'utente visita la root 
+task_list = [
+    '{"text": "item 0", "is_done": false}',
+    '{"text": "item 1", "is_done": false}',
+    '{"text": "item 2", "is_done": false}',
+]
+
 @app.get("/")
 def root():
-    return "Welcome!"
+    return "Welcome to your TaskManagerCLI!"
 
-#creo un endpoint "/items" per creare (post) un nuovo oggetto nella to-do list
-#visto che passo un oggetto di tipo "Item", la funzione di post si aspetta un body con un json con text e is_done
-@app.post("/note")
-def create_item(item: Note):
-    notes.append(item)
-    return
+#Create
+@app.post("/task")
+def create_task(item: Task):
+    task_list.append(item)
+    return {"message": "Task added", "task": item}
 
-@app.get("/notes")
-def get_notes_list():
-    return notes
+#Read
+@app.get("/tasks")
+def get_tasks_list():
+    return task_list
 
-#esempio: curl -X GET 'http://127.0.0.1:8000/items/1' 
-@app.get("/notes/{note_id}", response_model=Note)
-def get_note(note_id: int) -> Note:
-    if note_id > len(notes):
-        raise HTTPException(status_code=404, detail=f"Note {note_id} not found.")
-    note = notes[note_id]
-    return note
+@app.get("/tasks/{task_id}", response_model=Task)
+def get_task(task_id: int) -> Task:
+    if task_id > len(task_list):
+        raise HTTPException(status_code=404, detail=f"Task {task_id} not found.")
+    item = task_list[task_id]
+    return item
+
+#Update
+@app.post("/edit/{task_id}")
+def update_task(item: Task):
+    task_list['task_id'] = item
+    return  {"message": "Task updated", "task": task_list['task_id']}
+
+#Delete
+@app.delete("/delete/{task_id}")
+def delete_task(task_id: int):
+    item = task_list.pop('task_id')
+    return {"message": "Task deleted", "task": item}
+
+@app.delete("/clear")
+def clear_all_tasks():
+    task_list.clear()
+    return {"message": "Task list cleared", "list": task_list}
 

@@ -1,2 +1,3 @@
-# NoteManagerCLI
-Simple Note Manager CLI for learning FastAPI and backend management. 
+# TaskManagerCLI
+
+Simple Task Manager CLI for learning FastAPI and backend management.
